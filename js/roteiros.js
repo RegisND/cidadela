@@ -7,7 +7,6 @@
 // Função pura: recebe as afirmações e devolve os passos.
 // =====================================================================
 
-import { CRENCAS } from './afirmacoes.js';
 
 /** Afirmações-base de um momento ('manha' ou 'noite'), agrupadas por crença. */
 function porCrenca(afirmacoes, momento) {
@@ -24,7 +23,7 @@ function doPerfil(afirmacoes) {
 }
 
 /** Roteiro da manhã: intenção e identidade. */
-export function roteiroManha(afirmacoes, pausa = 5) {
+function roteiroManha(afirmacoes, pausa = 5) {
   const passos = [
     { tipo: 'fala', pausa: 8, texto: 'Bom dia. Sente-se com a coluna reta e respire fundo três vezes, bem devagar.' },
     { tipo: 'fala', pausa: 3, texto: 'Esta é a sua sessão da manhã. Hoje você não precisa conquistar o seu valor. Ele já está aqui.' }
@@ -45,7 +44,7 @@ export function roteiroManha(afirmacoes, pausa = 5) {
 }
 
 /** Roteiro da noite: gratidão, revisão do dia e reafirmação. */
-export function roteiroNoite(afirmacoes, pausa = 5) {
+function roteiroNoite(afirmacoes, pausa = 5) {
   const passos = [
     { tipo: 'fala', pausa: 8, texto: 'Boa noite. Solte os ombros, relaxe o rosto e respire devagar.' },
     { tipo: 'campo', campo: 'gratidao', texto: 'Escreva três coisas pelas quais você é grato hoje.' },
@@ -63,6 +62,6 @@ export function roteiroNoite(afirmacoes, pausa = 5) {
   return passos;
 }
 
-export function roteiro(tipo, afirmacoes, pausa) {
+function roteiro(tipo, afirmacoes, pausa) {
   return tipo === 'noite' ? roteiroNoite(afirmacoes, pausa) : roteiroManha(afirmacoes, pausa);
 }

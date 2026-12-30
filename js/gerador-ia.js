@@ -15,13 +15,13 @@
 //   { "afirmacoes": [ { "texto": "...", "crenca": 1, "momento": "manha" }, ... ] }
 // =====================================================================
 
-export const CONFIG_IA = {
+const CONFIG_IA = {
   ativo: false,   // mude para true quando o servidor existir
   urlProxy: ''    // ex.: 'https://seu-servidor.exemplo/afirmacoes'
 };
 
 /** Instrução que o servidor pode repassar à IA (o texto fica aqui para você ajustar). */
-export const INSTRUCAO_IA = `Escreva de 12 a 20 afirmações em português do Brasil,
+const INSTRUCAO_IA = `Escreva de 12 a 20 afirmações em português do Brasil,
 na primeira pessoa e no presente, como se eu já vivesse a vida descrita abaixo.
 Distribua entre quatro crenças: 1) já tenho valor; 2) as dificuldades me treinam;
 3) eu não sou a minha mente; 4) não existe fracasso, só aprendizado.
@@ -29,7 +29,7 @@ Responda só com JSON no formato {"afirmacoes":[{"texto","crenca","momento"}]},
 onde momento é "manha", "noite" ou "ambos".`;
 
 /** Chama o servidor e normaliza a resposta para o formato interno do app. */
-export async function gerarComIA(perfil) {
+async function gerarComIA(perfil) {
   if (!CONFIG_IA.ativo || !CONFIG_IA.urlProxy) {
     throw new Error('Geração por IA não configurada.');
   }

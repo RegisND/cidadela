@@ -7,10 +7,10 @@
 
 const sintese = typeof window !== 'undefined' ? window.speechSynthesis : null;
 
-export const vozDisponivel = () => !!sintese;
+const vozDisponivel = () => !!sintese;
 
 /** Lista de vozes. No Chrome elas carregam depois de um tempo, por isso a espera. */
-export function listarVozes() {
+function listarVozes() {
   return new Promise(resolve => {
     if (!sintese) return resolve([]);
     const vozes = sintese.getVoices();
@@ -22,7 +22,7 @@ export function listarVozes() {
 }
 
 /** Escolhe a voz salva nos ajustes ou a melhor voz em português do Brasil. */
-export async function escolherVoz(vozURI) {
+async function escolherVoz(vozURI) {
   const vozes = await listarVozes();
   return vozes.find(v => v.voiceURI === vozURI)
     || vozes.find(v => v.lang === 'pt-BR' && /google/i.test(v.name))
@@ -35,7 +35,7 @@ export async function escolherVoz(vozURI) {
  * Lê um texto. Retorna uma Promise que termina quando a fala acaba
  * (ou quando é cancelada). `velocidade` vai de 0.5 a 1.5.
  */
-export function falar(texto, { voz = null, velocidade = 0.9 } = {}) {
+function falar(texto, { voz = null, velocidade = 0.9 } = {}) {
   return new Promise(resolve => {
     if (!sintese) return resolve('sem-voz');
     const fala = new SpeechSynthesisUtterance(texto);
@@ -54,6 +54,6 @@ export function falar(texto, { voz = null, velocidade = 0.9 } = {}) {
  * Observação: pause()/resume() do navegador falham no Android, então
  * o "pausar" do app cancela a frase e, ao continuar, lê a frase de novo.
  */
-export function parar() {
+function parar() {
   sintese?.cancel();
 }

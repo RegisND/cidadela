@@ -6,10 +6,10 @@ App pessoal de visualização e afirmações guiadas por voz, com base em quatro
 
 ```
 app-estoico/
-├── index.html              página única; as telas são desenhadas pelo app.js
+├── index.html              página única; carrega os scripts em ordem e mostra erro na tela se algum falhar
 ├── manifest.webmanifest    nome, ícones e cores do app instalado (PWA)
 ├── sw.js                   service worker: guarda os arquivos para abrir offline
-├── css/estilo.css          tema escuro; cores nas variáveis do topo
+├── css/estilo.css          padrão neomórfico dos sistemas SPU; temas escuro e claro nas variáveis do topo
 ├── icons/                  ícones 192 e 512 (e versão "maskable" para Android)
 └── js/
     ├── app.js              rotas e todas as telas
@@ -23,18 +23,18 @@ app-estoico/
 
 ## Rodar no computador
 
-Precisa de um servidor local simples, porque o navegador não carrega módulos JavaScript abrindo o arquivo direto.
+O jeito mais rápido é dar duplo clique no `index.html`. Tudo funciona, menos o modo offline e a instalação, que precisam de um endereço http.
 
-Com Python (já vem no seu notebook):
+Para testar como no celular, rode um servidor local dentro da pasta:
 
 ```
 cd app-estoico
 python -m http.server 8080
 ```
 
-Depois abra `http://localhost:8080` no Chrome.
+Depois abra `http://localhost:8080` no Chrome. Se o app tiver sido aberto antes por esse endereço e aparecer uma versão antiga, aperte Ctrl+Shift+R.
 
-Ou com Node: `npx serve app-estoico`.
+Os scripts são comuns (não módulos) e carregados em ordem no `index.html`: cada arquivo da pasta `js/` usa funções dos anteriores, e o `app.js` vem por último.
 
 ## Instalar no celular Android
 
@@ -57,6 +57,8 @@ O Chrome só instala um PWA servido por HTTPS. O caminho grátis mais simples é
 4. Na primeira sessão, toque em ▶ para liberar a voz. Se a voz soar robótica, no Android vá em Configurações > Sistema > Idiomas > Saída de texto para fala e escolha o "Google" com português do Brasil; em Ajustes do app dá para escolher a voz.
 
 ## Coisas importantes
+
+- **Tema:** o botão no topo alterna entre escuro e claro e lembra a escolha (mesma chave `spu_tema` dos outros apps).
 
 - **Backup:** limpar os dados do Chrome apaga tudo. Use Ajustes > Exportar backup de vez em quando. O backup também serve para levar os dados de um aparelho para outro.
 - **Atualizar o app:** depois de mudar qualquer arquivo, aumente `VERSAO` no `sw.js` (ex.: `cidadela-v2`). Senão o celular continua com a versão guardada.

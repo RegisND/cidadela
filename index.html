@@ -1,24 +1,42 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="escuro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14161a">
+  <meta name="theme-color" content="#22211f">
   <meta name="description" content="App pessoal de visualização e afirmações estoicas">
   <title>Cidadela</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/estilo.css">
+  <script>
+    // Aplica o tema salvo antes de desenhar a página (evita piscar).
+    try { document.documentElement.setAttribute('data-tema', localStorage.getItem('spu_tema') || 'escuro'); } catch (_) {}
+    // Se algum script falhar, mostra o erro na tela em vez de deixá-la vazia.
+    window.addEventListener('error', e => {
+      const tela = document.getElementById('tela');
+      if (tela && document.getElementById('carregando')) {
+        tela.innerHTML = '<p class="vazio">Erro ao abrir o app: ' + String(e.message).replace(/</g, '&lt;') + '</p>';
+      }
+    });
+  </script>
 </head>
 <body>
   <!-- Cabeçalho fixo com o título da tela atual -->
   <header class="topo">
-    <h1 id="titulo-tela">Cidadela</h1>
+    <div>
+      <p class="rotulo">Cidadela</p>
+      <h1 id="titulo-tela">Cidadela</h1>
+    </div>
+    <button class="botao pequeno" id="tema" type="button">Tema claro</button>
   </header>
 
   <!-- Cada tela é desenhada aqui dentro pelo app.js -->
-  <main id="tela" tabindex="-1"></main>
+  <main id="tela" tabindex="-1">
+    <p class="vazio" id="carregando">Carregando…</p>
+    <noscript><p class="vazio">O JavaScript está desligado neste navegador.</p></noscript>
+  </main>
 
   <!-- Navegação inferior (fica escondida durante a sessão guiada) -->
   <nav class="nav-inferior" id="nav">
@@ -32,6 +50,15 @@
   <!-- Aviso rápido (toast) -->
   <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js"></script>
+  <!-- Scripts comuns (não módulos), carregados nesta ordem: cada arquivo usa
+       funções dos anteriores. Assim o app abre até com duplo clique no
+       index.html e em servidores que mandam o .js com tipo errado. -->
+  <script src="js/armazenamento.js"></script>
+  <script src="js/datas.js"></script>
+  <script src="js/gerador-ia.js"></script>
+  <script src="js/afirmacoes.js"></script>
+  <script src="js/roteiros.js"></script>
+  <script src="js/voz.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

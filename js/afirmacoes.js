@@ -7,10 +7,9 @@
 // Todos os textos abaixo são originais deste app.
 // =====================================================================
 
-import { CONFIG_IA, gerarComIA } from './gerador-ia.js';
 
 /** As 4 crenças centrais, com um rótulo curto e a frase de abertura usada na sessão. */
-export const CRENCAS = {
+const CRENCAS = {
   1: { nome: 'Já tenho valor', abertura: 'Primeira verdade: eu fui feito para a glória. Meu valor já existe, e a vida não é uma prova.' },
   2: { nome: 'Tudo me treina', abertura: 'Segunda verdade: o universo inteiro trabalha a meu favor. A dificuldade é treino, não castigo.' },
   3: { nome: 'Não sou a mente', abertura: 'Terceira verdade: eu não sou a minha mente. Os pensamentos vêm, e eu escolho em quais acreditar.' },
@@ -51,7 +50,7 @@ const MOLDES_PERFIL = [
 ];
 
 /** Quebra um texto livre em frases curtas (por linha ou por ponto final). */
-export function quebrarEmFrases(texto, maximo = 4) {
+function quebrarEmFrases(texto, maximo = 4) {
   return (texto || '')
     .split(/\n+|(?<=[.!?;])\s+/)
     .map(f => f.trim().replace(/[.!?;]+$/, '').trim())
@@ -67,7 +66,7 @@ function suavizar(frase) {
 }
 
 /** Gera as afirmações com templates locais. Função pura (fácil de testar). */
-export function gerarLocal(perfil) {
+function gerarLocal(perfil) {
   let n = 0;
   const id = () => `a${Date.now().toString(36)}${(n++).toString(36)}`;
   const lista = BASE.map(b => ({ id: id(), ...b, origem: 'base' }));
@@ -89,7 +88,7 @@ export function gerarLocal(perfil) {
  * Ponto único de geração usado pelo app.
  * Se a IA estiver ativa e responder, usa a resposta dela; senão, templates.
  */
-export async function gerarAfirmacoes(perfil) {
+async function gerarAfirmacoes(perfil) {
   if (CONFIG_IA.ativo) {
     try {
       const daIA = await gerarComIA(perfil);

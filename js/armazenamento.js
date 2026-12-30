@@ -7,6 +7,24 @@
 
 const CHAVE = 'cidadela.v1';
 
+// localStorage pode não existir (navegador muito restrito). Nesse caso os
+// dados ficam só na memória enquanto a página estiver aberta.
+const disco = (() => {
+  try {
+    localStorage.setItem('cidadela.teste', '1');
+    localStorage.removeItem('cidadela.teste');
+    return localStorage;
+  } catch {
+    console.warn('localStorage indisponível: os dados não serão guardados.');
+    const memoria = {};
+    return {
+      getItem: k => (k in memoria ? memoria[k] : null),
+      setItem: (k, v) => { memoria[k] = String(v); },
+      removeItem: k => { delete memoria[k]; }
+    };
+  }
+})();
+
 // Formato inicial dos dados. Se um campo novo for criado no futuro,
 // basta colocá-lo aqui: carregar() mescla com o que já estiver salvo.
 function dadosVazios() {
@@ -29,11 +47,11 @@ function dadosVazios() {
 let cache = null;
 
 /** Lê os dados salvos (ou cria a estrutura vazia). */
-export function carregar() {
+function carregar() {
   if (cache) return cache;
   const base = dadosVazios();
   try {
-    const bruto = localStorage.getItem(CHAVE);
+    const bruto = disco.getItem(CHAVE);
     if (bruto) {
       const salvo = JSON.parse(bruto);
       cache = { ...base, ...salvo, ajustes: { ...base.ajustes, ...(salvo.ajustes || {}) } };
@@ -47,12 +65,12 @@ export function carregar() {
 }
 
 /** Grava o estado atual. Chame depois de qualquer alteração. */
-export function salvar() {
-  localStorage.setItem(CHAVE, JSON.stringify(cache));
+function salvar() {
+  disco.setItem(CHAVE, JSON.stringify(cache));
 }
 
 /** Atalho: altera os dados com uma função e já salva. */
-export function atualizar(fn) {
+function atualizar(fn) {
   const dados = carregar();
   fn(dados);
   salvar();
@@ -60,17 +78,17 @@ export function atualizar(fn) {
 }
 
 /** Gera um id curto e único para registros. */
-export function novoId() {
+function novoId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
 /** Texto JSON com todos os dados, para baixar como backup. */
-export function exportarJSON() {
+function exportarJSON() {
   return JSON.stringify(carregar(), null, 2);
 }
 
 /** Substitui os dados atuais pelos de um backup. Lança erro se o arquivo não for válido. */
-export function importarJSON(texto) {
+function importarJSON(texto) {
   const obj = JSON.parse(texto);
   if (!obj || typeof obj !== 'object' || !Array.isArray(obj.sessoes)) {
     throw new Error('Arquivo não parece ser um backup da Cidadela.');
@@ -81,7 +99,7 @@ export function importarJSON(texto) {
 }
 
 /** Apaga tudo deste aparelho. */
-export function apagarTudo() {
-  localStorage.removeItem(CHAVE);
+function apagarTudo() {
+  disco.removeItem(CHAVE);
   cache = null;
 }

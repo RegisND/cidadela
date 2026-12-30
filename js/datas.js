@@ -5,7 +5,7 @@
 // =====================================================================
 
 /** Data local no formato 'AAAA-MM-DD' (não usa UTC, para não virar o dia às 21h). */
-export function chaveDia(data = new Date()) {
+function chaveDia(data = new Date()) {
   const a = data.getFullYear();
   const m = String(data.getMonth() + 1).padStart(2, '0');
   const d = String(data.getDate()).padStart(2, '0');
@@ -13,13 +13,13 @@ export function chaveDia(data = new Date()) {
 }
 
 /** Converte 'AAAA-MM-DD' em Date (meio-dia local, para evitar problemas de fuso). */
-export function deChave(chave) {
+function deChave(chave) {
   const [a, m, d] = chave.split('-').map(Number);
   return new Date(a, m - 1, d, 12);
 }
 
 /** Soma (ou subtrai) dias de uma chave 'AAAA-MM-DD'. */
-export function somarDias(chave, n) {
+function somarDias(chave, n) {
   const data = deChave(chave);
   data.setDate(data.getDate() + n);
   return chaveDia(data);
@@ -29,7 +29,7 @@ export function somarDias(chave, n) {
  * Conjunto de dias em que houve prática: alguma sessão concluída
  * ou algum registro de pensamento ou de queda/retorno.
  */
-export function diasPraticados(dados) {
+function diasPraticados(dados) {
   const dias = new Set();
   dados.sessoes.forEach(s => dias.add(s.data));
   dados.pensamentos.forEach(p => dias.add(p.data));
@@ -42,7 +42,7 @@ export function diasPraticados(dados) {
  * Se hoje ainda não houve prática, a contagem parte de ontem,
  * assim a sequência não "quebra" de manhã cedo antes da sessão.
  */
-export function sequenciaAtual(dados, hoje = chaveDia()) {
+function sequenciaAtual(dados, hoje = chaveDia()) {
   const dias = diasPraticados(dados);
   let dia = dias.has(hoje) ? hoje : somarDias(hoje, -1);
   let total = 0;
@@ -54,7 +54,7 @@ export function sequenciaAtual(dados, hoje = chaveDia()) {
 }
 
 /** Maior sequência já feita. */
-export function melhorSequencia(dados) {
+function melhorSequencia(dados) {
   const dias = [...diasPraticados(dados)].sort();
   let melhor = 0, atual = 0, anterior = null;
   for (const d of dias) {
@@ -66,7 +66,7 @@ export function melhorSequencia(dados) {
 }
 
 /** true se a sessão daquele tipo já foi feita no dia. */
-export function sessaoFeita(dados, tipo, dia = chaveDia()) {
+function sessaoFeita(dados, tipo, dia = chaveDia()) {
   return dados.sessoes.some(s => s.data === dia && s.tipo === tipo);
 }
 
@@ -81,7 +81,7 @@ function minutos(hhmm) {
  * A da manhã fica pendente do horário dela até o horário da noite.
  * A da noite fica pendente do horário dela até o fim do dia.
  */
-export function sessaoPendente(dados, agora = new Date()) {
+function sessaoPendente(dados, agora = new Date()) {
   if (!dados.perfil) return null;
   const hoje = chaveDia(agora);
   const min = agora.getHours() * 60 + agora.getMinutes();
@@ -97,7 +97,7 @@ export function sessaoPendente(dados, agora = new Date()) {
  * Retorna uma lista de semanas; cada semana tem 7 posições (null = fora do mês).
  * A semana começa no domingo.
  */
-export function semanasDoMes(ano, mes) {
+function semanasDoMes(ano, mes) {
   const primeiro = new Date(ano, mes, 1, 12);
   const diasNoMes = new Date(ano, mes + 1, 0, 12).getDate();
   const semanas = [];
@@ -114,7 +114,7 @@ export function semanasDoMes(ano, mes) {
 }
 
 /** '2026-12-29' -> '29/12/2026' */
-export function formatarDia(chave) {
+function formatarDia(chave) {
   const [a, m, d] = chave.split('-');
   return `${d}/${m}/${a}`;
 }

@@ -1,14 +1,11 @@
 // =====================================================================
 // app.js
 // Ponto de entrada: rotas (#/inicio, #/sessao/manha...), telas e eventos.
+// É o último script carregado no index.html e usa as funções dos outros
+// arquivos da pasta js/ (armazenamento, datas, afirmações, roteiros, voz).
 // Cada tela é uma função que recebe o elemento <main> e desenha nele.
 // =====================================================================
 
-import { carregar, salvar, atualizar, novoId, exportarJSON, importarJSON, apagarTudo } from './armazenamento.js';
-import { chaveDia, sequenciaAtual, melhorSequencia, sessaoFeita, sessaoPendente, semanasDoMes, formatarDia, diasPraticados } from './datas.js';
-import { CRENCAS, gerarAfirmacoes } from './afirmacoes.js';
-import { roteiro } from './roteiros.js';
-import { falar, parar, escolherVoz, listarVozes, vozDisponivel } from './voz.js';
 
 // ---------------------------------------------------------------------
 // Utilidades de tela
@@ -81,7 +78,7 @@ window.addEventListener('hashchange', navegar);
 // ---------------------------------------------------------------------
 
 function telaInicio(main, _param, dados) {
-  titulo('Cidadela');
+  titulo('Início');
   const agora = new Date();
   const hora = agora.getHours();
   const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
@@ -131,10 +128,10 @@ function telaInicio(main, _param, dados) {
     ${destaque}
     <section class="cartao linha-hoje">
       <a href="#/sessao/manha" class="item-hoje ${feitaManha ? 'feito' : ''}">
-        <span class="marca">${feitaManha ? '✓' : '○'}</span> Manhã
+        <span class="ico ${feitaManha ? 'tag-ok' : ''}">${feitaManha ? '✓' : '○'}</span> Manhã
       </a>
       <a href="#/sessao/noite" class="item-hoje ${feitaNoite ? 'feito' : ''}">
-        <span class="marca">${feitaNoite ? '✓' : '○'}</span> Noite
+        <span class="ico ${feitaNoite ? 'tag-ok' : ''}">${feitaNoite ? '✓' : '○'}</span> Noite
       </a>
       <div class="item-hoje sequencia">
         <strong>${seq}</strong> ${seq === 1 ? 'dia seguido' : 'dias seguidos'}
@@ -784,14 +781,38 @@ async function conferirLembrete() {
   const pendente = sessaoPendente(dados);
   if (!pendente) return;
   const marca = `cidadela.avisado.${chaveDia()}.${pendente}`;
-  if (localStorage.getItem(marca)) return; // já avisou hoje
-  localStorage.setItem(marca, '1');
+  try {
+    if (localStorage.getItem(marca)) return; // já avisou hoje
+    localStorage.setItem(marca, '1');
+  } catch { return; }
   const registro = await navigator.serviceWorker?.ready;
   const corpo = pendente === 'manha' ? 'Hora de lembrar quem você é.' : 'Hora de revisar o dia e agradecer.';
   const opcoes = { body: corpo, icon: 'icons/icon-192.png', tag: `sessao-${pendente}`, data: { url: `#/sessao/${pendente}` } };
   if (registro) registro.showNotification(NOME_SESSAO[pendente], opcoes);
   else new Notification(NOME_SESSAO[pendente], opcoes);
 }
+
+// ---------------------------------------------------------------------
+// Tema escuro/claro (mesmo padrão e mesma chave 'spu_tema' dos outros apps)
+// ---------------------------------------------------------------------
+
+const COR_BARRA = { escuro: '#22211f', claro: '#e4e9ef' };
+
+function aplicarTema(tema) {
+  document.documentElement.setAttribute('data-tema', tema);
+  $('#tema').textContent = tema === 'escuro' ? 'Tema claro' : 'Tema escuro';
+  // Cor da barra do navegador/sistema no celular acompanha o tema.
+  $('meta[name="theme-color"]')?.setAttribute('content', COR_BARRA[tema]);
+}
+
+let temaAtual = 'escuro';
+try { temaAtual = localStorage.getItem('spu_tema') || 'escuro'; } catch { /* sem acesso ao armazenamento */ }
+aplicarTema(temaAtual);
+$('#tema').addEventListener('click', () => {
+  temaAtual = temaAtual === 'escuro' ? 'claro' : 'escuro';
+  aplicarTema(temaAtual);
+  try { localStorage.setItem('spu_tema', temaAtual); } catch { /* idem */ }
+});
 
 // ---------------------------------------------------------------------
 // Início do app

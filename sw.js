@@ -5,7 +5,7 @@
 // em VERSAO. Assim o celular baixa a versão nova.
 // =====================================================================
 
-const VERSAO = 'cidadela-v1';
+const VERSAO = 'cidadela-v3';
 const ARQUIVOS = [
   './',
   './index.html',
