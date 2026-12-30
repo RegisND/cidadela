@@ -62,7 +62,7 @@ body.em-sessao .nav-inferior { display: none; }
 
 h1, h2, h3, h4 { margin: 0; }
 a { color: var(--accent-2); }
-button:focus-visible, a:focus-visible, label:focus-within { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, label:has(input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 
 /* ---------- Topo ---------- */
 .topo {
